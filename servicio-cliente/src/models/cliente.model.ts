@@ -1,7 +1,7 @@
 import { DataTypes } from "sequelize";
 import { sequelize } from "../config/database";
 
-export const Cliente = sequelize.define("Medico", {
+export const Cliente = sequelize.define("Cliente", {
     codigo: {
         type: DataTypes.INTEGER,
         primaryKey: true,
@@ -11,16 +11,9 @@ export const Cliente = sequelize.define("Medico", {
         type: DataTypes.STRING,
         allowNull: false
     },
-    direccion: {
-        type: DataTypes.STRING,
-        allowNull: false
-    },
-    telefono: {
-        type: DataTypes.STRING,
-        allowNull: false
-    }
+    direccion: DataTypes.STRING,
+    telefono: DataTypes.STRING
 }, {
-    tableName: "Medico",
+    tableName: "clientes",
     timestamps: false
-}
-)
+});

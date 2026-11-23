@@ -1,6 +1,6 @@
 import fastify from "fastify";
 import { sequelize } from "./src/config/database";
-import { clienteRouter } from "./src/router/cliente.router";
+import { clienteRouter } from "./src/routes/cliente.router";
 
 const PORT = Number(process.env.PORT) || 3001;
 

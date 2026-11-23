@@ -1,16 +1,14 @@
 import { Sequelize } from "sequelize";
-import dotenv from "dotenv";
+import { databaseConfig } from "./config";
 
-// Carga el .env de servicio-cliente sin importar desde qué carpeta se ejecute
-dotenv.config({ path: new URL("../../.env", import.meta.url).pathname });
+const { name, username, password, host, port } = databaseConfig;
 
-export const sequelize = new Sequelize({
-    database: process.env.DB_NAME as string,
-    username: process.env.DB_USERNAME as string,
-    password: process.env.DB_PASSWORD as string,
-    host: process.env.DB_HOST as string,
-    port: 5432,
-    dialect: "postgres",
+if (!name || !username || !password) {
+    throw new Error("Revisar variables de entorno");
+}
+
+export const sequelize = new Sequelize(name, username, password, {
+    host,
+    port,
+    dialect: "postgres"
 });
-
-export default sequelize;

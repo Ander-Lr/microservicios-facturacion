@@ -12,25 +12,24 @@ def obtener_producto_id(db: Session, codigo: int):
 
 
 # crear producto
-def crear_producto(db: Session, producto: ProductoCreate):
-    nuevo_producto = Producto(
-        nombre=producto.nombre,
-        descripcion=producto.descripcion,
-        precio=producto.precio,
-        stock=producto.stock,
-    )
-    db.add(nuevo_producto)
+def crear_producto(db: Session, datos: ProductoCreate):
+    producto = Producto(**datos.model_dump())
+    db.add(producto)
     db.commit()
-    db.refresh(nuevo_producto)
-    return nuevo_producto
+    db.refresh(producto)
+    return producto
 
 
 def actualizar_producto(db: Session, codigo: int, datos: ProductoCreate):
     producto = obtener_producto_id(db, codigo)
-    if not producto:
+    if producto is None:
         return None
-    for campo, valor in datos.model_dump().items():
-        setattr(producto, campo, valor)
+
+    producto.nombre = datos.nombre
+    producto.descripcion = datos.descripcion
+    producto.precio = datos.precio
+    producto.stock = datos.stock
+
     db.commit()
     db.refresh(producto)
     return producto

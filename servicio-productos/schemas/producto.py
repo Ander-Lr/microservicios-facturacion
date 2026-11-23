@@ -1,17 +1,18 @@
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
-class Producto(BaseModel):
+class ProductoBase(BaseModel):
     nombre: str
     descripcion: str
     precio: float
     stock: int
 
 
-class ProductoCreate(Producto):
-    pass
+class ProductoCreate(ProductoBase):
+    precio: float = Field(ge=0, allow_inf_nan=False)
+    stock: int = Field(ge=0, le=2**63 - 1)
 
 
-class ProductoResponse(Producto):
-    model_config = ConfigDict(from_attributes=True)
+class ProductoResponse(ProductoBase):
     codigo: int
+    model_config = ConfigDict(from_attributes=True)
