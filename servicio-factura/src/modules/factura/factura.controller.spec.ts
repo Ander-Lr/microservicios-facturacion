@@ -1,8 +1,8 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { FacturaController } from './factura.controller.js';
 import { FacturaService } from './factura.service.js';
-import { ProductoClienteServicio } from '../../services/producto-cliente.service.js';
-import { ClienteClienteServicio } from '../../services/cliente-cliente.service.js';
+
+vi.mock('../../prisma/db.js', () => ({ db: {} }));
 
 describe('FacturaController', () => {
   let controller: FacturaController;
@@ -10,7 +10,7 @@ describe('FacturaController', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [FacturaController],
-      providers: [FacturaService, ProductoClienteServicio, ClienteClienteServicio],
+      providers: [{ provide: FacturaService, useValue: {} }],
     }).compile();
 
     controller = module.get<FacturaController>(FacturaController);

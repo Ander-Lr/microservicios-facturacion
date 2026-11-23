@@ -1,58 +1,66 @@
-import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post } from '@nestjs/common';
+import {
+    Controller,
+    Get,
+    Post,
+    Patch,
+    Delete,
+    Body,
+    Param,
+    ParseIntPipe,
+} from '@nestjs/common';
 import { FacturaService } from './factura.service.js';
-import type { Factura, FacturaInput } from '../../models/factura.model.js';
-import type { DetalleFacturaInput } from '../../models/detalle-factura.model.js';
+import type { Factura } from '../../models/factura.model.js';
+import type { DetalleFactura } from '../../models/detalle-factura.model.js';
 
-
-@Controller('factura')
+@Controller('facturas')
 export class FacturaController {
-  constructor(private readonly facturaService: FacturaService) { }
+    constructor(private readonly facturaService: FacturaService) { }
 
-  @Get()
-  listar() {
-    return this.facturaService.listar();
-  }
+    @Post()
+    crear(@Body() data: Factura) {
+        return this.facturaService.crear(data);
+    }
 
-  @Post()
-  crear(@Body() data: FacturaInput) {
-    return this.facturaService.crear(data);
-  }
+    @Get()
+    listar() {
+        return this.facturaService.listar();
+    }
 
-  @Get(':codigo')
-  consultar(@Param('codigo') codigo: string) {
-    return this.facturaService.consultar(codigo);
-  }
+    @Get(':codigo')
+    consultar(@Param('codigo') codigo: string) {
+        return this.facturaService.consultar(codigo);
+    }
 
-  @Patch(':codigo')
-  actualizar(@Param('codigo') codigo: string, @Body() data: Partial<Factura>) {
-    return this.facturaService.actualizar(codigo, data);
-  }
+    @Patch(':codigo')
+    actualizar(@Param('codigo') codigo: string, @Body() data: Partial<Factura>) {
+        return this.facturaService.actualizar(codigo, data);
+    }
 
-  @Delete(':codigo')
-  eliminar(@Param('codigo') codigo: string) {
-    return this.facturaService.eliminar(codigo);
-  }
+    @Delete(':codigo')
+    eliminar(@Param('codigo') codigo: string) {
+        return this.facturaService.eliminar(codigo);
+    }
 
-  // Detalle factura
-  @Post(':codigo/detalles')
-  agregarDetalle(@Param('codigo') codigo: string, @Body() data: DetalleFacturaInput) {
-    return this.facturaService.agregarDetalle(codigo, data);
-  }
+    @Post(':codigo/detalles')
+    agregarDetalle(
+        @Param('codigo') codigo: string, @Body() data: DetalleFactura) {
+        return this.facturaService.agregarDetalle(codigo, data);
+    }
 
-  @Patch(':codigo/detalles/:codDetalle')
-  actualizarDetalle(
-    @Param('codigo') codigo: string,
-    @Param('codDetalle', ParseIntPipe) codDetalle: number,
-    @Body() data: Partial<DetalleFacturaInput>,
-  ) {
-    return this.facturaService.actualizarDetalle(codigo, codDetalle, data);
-  }
+    @Patch(':codigo/detalles/:codDetalle')
+    actualizarDetalle(
+        @Param('codigo') codigo: string,
+        @Param('codDetalle', ParseIntPipe) codDetalle: number,
+        @Body() data: Partial<DetalleFactura>,
+    ) {
+        return this.facturaService.actualizarDetalle(codigo, codDetalle, data);
+    }
 
-  @Delete(':codigo/detalles/:codDetalle')
-  eliminarDetalle(
-    @Param('codigo') codigo: string,
-    @Param('codDetalle', ParseIntPipe) codDetalle: number,
-  ) {
-    return this.facturaService.eliminarDetalle(codigo, codDetalle);
-  }
+    @Delete(':codigo/detalles/:codDetalle')
+    eliminarDetalle(
+        @Param('codigo') codigo: string,
+        @Param('codDetalle', ParseIntPipe) codDetalle: number,
+    ) {
+        return this.facturaService.eliminarDetalle(codigo, codDetalle);
+    }
 }

@@ -36,7 +36,7 @@
                   "kind": "scalar"
                 }
               },
-              "detalles_factura": {
+              "detalles": {
                 "many": {
                   "elementNullable": false
                 },
@@ -91,8 +91,8 @@
                 "descuento": {
                   "field": "descuento"
                 },
-                "detalles_factura": {
-                  "field": "detalles_factura"
+                "detalles": {
+                  "field": "detalles"
                 },
                 "fecha": {
                   "field": "fecha"
@@ -150,7 +150,7 @@
                     "descuento": {
                       "bsonType": "double"
                     },
-                    "detalles_factura": {
+                    "detalles": {
                       "bsonType": "array",
                       "items": {
                         "additionalProperties": false,
@@ -195,7 +195,7 @@
                     "cod_cliente",
                     "codigo",
                     "descuento",
-                    "detalles_factura",
+                    "detalles",
                     "fecha",
                     "iva",
                     "total",
@@ -247,7 +247,7 @@
         "kind": "mongo-database"
       }
     },
-    "storageHash": "feac374015c3291132446b7071ecadeb0da1985255bbd42646d27f5f826685cc"
+    "storageHash": "32bb2643827d8ef55771e727ec55d58afebed293cc9fa95237569a1a8df2a188"
   },
   "capabilities": {},
   "extensions": {},

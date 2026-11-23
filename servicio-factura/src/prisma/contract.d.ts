@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-mongo/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'feac374015c3291132446b7071ecadeb0da1985255bbd42646d27f5f826685cc'>;
+  StorageHashBase<'32bb2643827d8ef55771e727ec55d58afebed293cc9fa95237569a1a8df2a188'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'251b3ce23f6c9f561892e7c1af9d2cc941a13d64ba1aa7226b90036b09568cc3'>;
@@ -70,7 +70,7 @@ export namespace Models {
     cod_cliente: FieldOutputTypes['__unbound__']['Factura']['cod_cliente'];
     codigo: FieldOutputTypes['__unbound__']['Factura']['codigo'];
     descuento: FieldOutputTypes['__unbound__']['Factura']['descuento'];
-    detalles_factura: FieldOutputTypes['__unbound__']['Factura']['detalles_factura'];
+    detalles: FieldOutputTypes['__unbound__']['Factura']['detalles'];
     fecha: FieldOutputTypes['__unbound__']['Factura']['fecha'];
     iva: FieldOutputTypes['__unbound__']['Factura']['iva'];
     total: FieldOutputTypes['__unbound__']['Factura']['total'];
@@ -114,7 +114,7 @@ type ContractBase = Omit<
                     readonly cod_cliente: { readonly bsonType: 'int' };
                     readonly codigo: { readonly bsonType: 'string' };
                     readonly descuento: { readonly bsonType: 'double' };
-                    readonly detalles_factura: {
+                    readonly detalles: {
                       readonly bsonType: 'array';
                       readonly items: {
                         readonly additionalProperties: false;
@@ -143,7 +143,7 @@ type ContractBase = Omit<
                     'cod_cliente',
                     'codigo',
                     'descuento',
-                    'detalles_factura',
+                    'detalles',
                     'fecha',
                     'iva',
                     'total',
@@ -211,7 +211,7 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/double@1' };
               };
-              readonly detalles_factura: {
+              readonly detalles: {
                 readonly nullable: false;
                 readonly type: {
                   readonly kind: 'valueObject';
@@ -246,7 +246,7 @@ type ContractBase = Omit<
                 readonly cod_cliente: { readonly field: 'cod_cliente' };
                 readonly codigo: { readonly field: 'codigo' };
                 readonly descuento: { readonly field: 'descuento' };
-                readonly detalles_factura: { readonly field: 'detalles_factura' };
+                readonly detalles: { readonly field: 'detalles' };
                 readonly fecha: { readonly field: 'fecha' };
                 readonly iva: { readonly field: 'iva' };
                 readonly total: { readonly field: 'total' };
