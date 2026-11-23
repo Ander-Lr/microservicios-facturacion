@@ -3,18 +3,19 @@ import { FacturaService } from './factura.service.js';
 import type { Factura, FacturaInput } from '../../models/factura.model.js';
 import type { DetalleFacturaInput } from '../../models/detalle-factura.model.js';
 
+
 @Controller('factura')
 export class FacturaController {
-  constructor(private readonly facturaService: FacturaService) {}
-
-  @Post()
-  crear(@Body() data: FacturaInput) {
-    return this.facturaService.crear(data);
-  }
+  constructor(private readonly facturaService: FacturaService) { }
 
   @Get()
   listar() {
     return this.facturaService.listar();
+  }
+
+  @Post()
+  crear(@Body() data: FacturaInput) {
+    return this.facturaService.crear(data);
   }
 
   @Get(':codigo')
