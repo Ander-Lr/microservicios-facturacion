@@ -16,6 +16,6 @@ public class HomeController {
                 "servicios", Map.of(
                         "clientes", "/api/clientes",
                         "productos", "/api/productos",
-                        "factura", "/api/factura"));
+                        "factura", "/api/facturas"));
     }
 }
