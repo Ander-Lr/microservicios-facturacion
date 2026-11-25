@@ -10,12 +10,12 @@ DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///productos.db")
 
 engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
 
-sessionLoca = sessionmaker(autoflush=False, autocommit=False, bind=engine)
+SessionLocal = sessionmaker(autoflush=False, autocommit=False, bind=engine)
 Base = declarative_base()
 
 
 def obtener_db():
-    db = sessionLoca()
+    db = SessionLocal()
     try:
         yield db
     except Exception:

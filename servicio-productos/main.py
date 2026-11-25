@@ -1,4 +1,3 @@
-from time import thread_time
 from fastapi import FastAPI
 
 from config.database import engine, Base
