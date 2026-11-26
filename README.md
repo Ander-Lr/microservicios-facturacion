@@ -2,43 +2,54 @@
 
 | Servicio | Tecnología | Puerto | Base de datos |
 |---|---|---|---|
-| servicio-cliente | Bun + Fastify + Sequelize | 3001 | PostgreSQL (Docker) |
-| servicio-productos | Python + FastAPI + SQLAlchemy | 3002 | SQLite (`productos.db`, se crea sola) |
+| api-gateway | Spring Cloud Gateway | 3000 | - |
+| servicio-cliente | Bun + Fastify + Sequelize | 3001 | PostgreSQL |
+| servicio-productos | Python + FastAPI + SQLAlchemy | 3002 | SQLite |
+| servicio-factura | NestJS + Prisma | 3003 | MongoDB |
 
-## 1. Base de datos (PostgreSQL para clientes)
-
-```bash
-docker compose -f docker-compose.cliente.yml up -d
-```
-
-Usa las credenciales de `servicio-cliente/src/.env` (postgres / car73h / cliente).
-Si tienes otro Postgres en el puerto 5432 (p. ej. `mi_postgres`), detenlo primero.
-
-## 2. Servicio cliente
+## Levantar todo con Docker
 
 ```bash
-cd servicio-cliente
-bun install
-bun run index.ts
+docker compose up -d --build
 ```
 
-Endpoints: `GET/POST /api/clientes`, `GET/PUT/DELETE /api/clientes/:id`
+Todas las peticiones pasan por el gateway en `http://localhost:3000`:
+
+| Recurso | Endpoints |
+|---|---|
+| Clientes | `GET/POST /api/clientes`, `GET/PUT/DELETE /api/clientes/:id` |
+| Productos | `GET/POST /api/productos`, `GET/PUT/DELETE /api/productos/{codigo}` |
+| Facturas | `GET/POST /api/facturas`, `GET/PATCH/DELETE /api/facturas/:codigo` |
+| Detalles | `POST /api/facturas/:codigo/detalles`, `PATCH/DELETE /api/facturas/:codigo/detalles/:codDetalle` |
+
+Cualquier otra ruta responde con un JSON 404 desde el gateway.
+
+## Ejemplos
 
 ```json
+// POST /api/clientes
 { "nombre": "Ana", "direccion": "Quito", "telefono": "0991234567" }
+
+// POST /api/productos
+{ "nombre": "Laptop", "descripcion": "HP", "precio": 850.5, "stock": 10 }
+
+// POST /api/facturas  (subtotal, total, iva 15% y total_a_pagar se calculan solos)
+{
+  "codigo": "F-001",
+  "fecha": "2026-11-26",
+  "cod_cliente": 1,
+  "descuento": 0,
+  "detalles": [{ "codigo": 1, "cod_producto": 1, "cantidad": 2 }]
+}
 ```
 
-## 3. Servicio productos
+## Ejecutar un servicio sin Docker
+
+Cada servicio tiene su `.env.example` con las variables necesarias.
 
 ```bash
-cd servicio-productos
-pip install -r requirements.txt
-python main.py        # o: uvicorn main:app --port 3002 --reload
-```
-
-Endpoints: `GET/POST /api/productos/`, `GET/PUT/DELETE /api/productos/{codigo}`
-Documentación interactiva: http://localhost:3002/docs
-
-```json
-{ "nombre": "Laptop", "descripcion": "HP", "precio": 850.5, "stock": 10 }
+cd servicio-cliente && bun install && bun run index.ts
+cd servicio-productos && pip install -r requirements.txt && uvicorn main:app --port 3002 --reload
+cd servicio-factura && npm install && npm run start:dev
+cd api-gateway && ./mvnw spring-boot:run
 ```
