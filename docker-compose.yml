@@ -1,90 +1,120 @@
 services:
   postgres:
     image: postgres:16
-    container_name: mi_postgres
+    container_name: postgres
     environment:
-      POSTGRES_USER: admin
-      POSTGRES_PASSWORD: 1234
-      POSTGRES_DB: mibasedatos
+      POSTGRES_DB: cliente
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
     ports:
       - "5432:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres_cliente_data:/var/lib/postgresql/data
+    networks:
+      - microservices-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d cliente"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
 
-  # ------------------------------------------------------------------
-  # pgAdmin - interfaz web para administrar PostgreSQL
-  #   URL:        http://localhost:5050
-  #   Login web:  Email: admin@admin.com | Contraseña: admin
-  #
-  #   Para registrar el servidor dentro de pgAdmin (Add New Server):
-  #     Host:          postgres   (nombre del servicio, NO localhost)
-  #     Puerto:        5432
-  #     Base de datos: mibasedatos
-  #     Usuario:       admin
-  #     Contraseña:    1234
-  # ------------------------------------------------------------------
-  pgadmin:
-    image: dpage/pgadmin4:latest
-    container_name: mi_pgadmin
-    environment:
-      PGADMIN_DEFAULT_EMAIL: admin@admin.com
-      PGADMIN_DEFAULT_PASSWORD: admin
+  mongodb:
+    image: mongo:8
+    container_name: mongodb
     ports:
-      - "5050:80"
+      - "27017:27017"
     volumes:
-      - pgadmin_data:/var/lib/pgadmin
+      - mongodb_factura_data:/data/db
+    networks:
+      - microservices-network
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+  servicio-cliente:
+    build:
+      context: ./servicio-cliente
+      dockerfile: Dockerfile
+    container_name: servicio-cliente
+    environment:
+      DB_NAME: cliente
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+      DB_HOST: postgres
+      DB_PORT: 5432
+      PORT: 3001
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
+    networks:
+      - microservices-network
+    restart: unless-stopped
 
-  # ------------------------------------------------------------------
-  # MySQL
-  #   Host (desde tu PC):          localhost:3306
-  #   Host (desde otro contenedor): mysql:3306
-  #   Usuario root:  root  | Contraseña: 1234
-  #   Usuario app:   admin | Contraseña: 1234
-  #   Base de datos: mibasedatos
-  # ------------------------------------------------------------------
-  mysql:
-    image: mysql:8.0
-    container_name: mi_mysql
+  servicio-producto:
+    build:
+      context: ./servicio-productos
+      dockerfile: Dockerfile
+    container_name: servicio-producto
     environment:
-      MYSQL_ROOT_PASSWORD: 1234
-      MYSQL_DATABASE: mibasedatos
-      MYSQL_USER: admin
-      MYSQL_PASSWORD: 1234
-    ports:
-      - "3306:3306"
+      DATABASE_URL: sqlite:////app/data/productos.db
     volumes:
-      - mysql_data:/var/lib/mysql
+      - productos_data:/app/data
+    networks:
+      - microservices-network
+    restart: unless-stopped
 
-  # ------------------------------------------------------------------
-  # MySQL Workbench (versión web, se usa desde el navegador)
-  #   URL: http://localhost:8081
-  #
-  #   Para crear la conexión dentro de Workbench (MySQL Connections → +):
-  #     Hostname: mysql   (nombre del servicio, NO localhost)
-  #     Puerto:   3306
-  #     Usuario:  root  (contraseña 1234)  o  admin (contraseña 1234)
-  # ------------------------------------------------------------------
-  workbench:
-    image: lscr.io/linuxserver/mysql-workbench:latest
-    container_name: mi_workbench
+  servicio-factura:
+    build:
+      context: ./servicio-factura
+      dockerfile: Dockerfile
+    container_name: servicio-factura
     environment:
-      PUID: 1000
-      PGID: 1000
-      TZ: America/Guayaquil
-    ports:
-      - "8081:3000"
-    volumes:
-      - workbench_data:/config
-    cap_add:
-      - IPC_LOCK
-    shm_size: "1gb"
+      DATABASE_URL: mongodb://mongodb:27017/facturas
+      PORT: 3003
+      CLIENTES_URL: http://servicio-cliente:3001/api/clientes
+      PRODUCTOS_URL: http://servicio-producto:3002/api/productos
     depends_on:
-      - mysql
+      mongodb:
+        condition: service_healthy
+      servicio-cliente:
+        condition: service_started
+      servicio-producto:
+        condition: service_started
+    networks:
+      - microservices-network
+    restart: unless-stopped
+
+  api-gateway:
+    build:
+      context: ./api-gateway
+      dockerfile: Dockerfile
+    container_name: api-gateway
+    environment:
+      SERVER_PORT: 3000
+      CLIENTE_SERVICE_URL: http://servicio-cliente:3001
+      PRODUCTO_SERVICE_URL: http://servicio-producto:3002
+      FACTURA_SERVICE_URL: http://servicio-factura:3003
+    ports:
+      - "3000:3000"
+    depends_on:
+      - servicio-cliente
+      - servicio-producto
+      - servicio-factura
+    networks:
+      - microservices-network
+    restart: unless-stopped
 
 volumes:
-  postgres_data:
-  pgadmin_data:
-  mysql_data:
-  workbench_data:
+  postgres_cliente_data:
+  mongodb_factura_data:
+  productos_data:
+
+networks:
+  microservices-network:
+    driver: bridge
